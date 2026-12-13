@@ -36,7 +36,7 @@ function realtime(){
     const m=store[row.coll]||(store[row.coll]=new Map());
     if(p.eventType==='DELETE')m.delete(row.id);else m.set(row.id,row.data);
     emit(row.coll);
-  }).subscribe(s=>{if(s==='SUBSCRIBED'){for(const c of loaded){loaded.delete(c);load(c).catch(()=>{})}}});
+  }).subscribe(s=>{if(s==='SUBSCRIBED'){const cs=[...loaded];for(const c of cs){loaded.delete(c);load(c).catch(()=>{})}}});
 }
 function docRef(coll,id){
   return{id,path:coll+'/'+id,
