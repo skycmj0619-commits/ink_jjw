@@ -182,6 +182,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;font-size:13px;color:var(
       <a href="#kickoff">킥오프</a>
       <a href="#minutes">회의록</a>
       <a href="#depts">부서별 자료</a>
+      <a href="budget/">예산</a>
       <a href="#memo">메모장</a>
       <a href="#receipts">감사·사무 / 영수증</a>
       <a href="#files">자료실</a>
@@ -215,7 +216,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;font-size:13px;color:var(
 <script>
 {
 const CATS=['회의','킥오프','마감','준비','전시','기타'];
-const VIEWS={all:'전체 일정',month:'월간 일정',week:'주간 일정',receipts:'영수증',memo:'메모장',kickoff:'킥오프',minutes:'회의록',depts:'부서별 자료',files:'자료실'};
+const VIEWS={all:'전체 일정',month:'월간 일정',week:'주간 일정',receipts:'영수증',memo:'메모장',budget:'예산',kickoff:'킥오프',minutes:'회의록',depts:'부서별 자료',files:'자료실'};
 const S={events:[],minutes:[],depts:[],mats:[],folders:[],files:[],receipts:[],notes:[],kickoff:null,nicks:{}};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -436,7 +437,7 @@ function marks(){
 function setPresence(p){if(!room)return;room.presence(p).catch(()=>{})}
 const R={all:rAll,month:rMonth,week:rWeek,receipts:rReceipts,memo:rMemo,kickoff:rKick,minutes:rMin,depts:rDepts,files:rFiles};
 function render(){rDday();R[view]();rHere();document.body.classList.toggle('ro',ro);marks();fillNames()}
-function route(){const h=location.hash.slice(1);view=R[h]?h:'all';for(const k in R)$('#v-'+k).hidden=k!==view;document.querySelectorAll('#nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+view?'page':'false'));setPresence({view});render();
+function route(){const h=location.hash.slice(1);if(h==='budget'){location.replace('budget/');return}view=R[h]?h:'all';for(const k in R)$('#v-'+k).hidden=k!==view;document.querySelectorAll('#nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+view?'page':'false'));setPresence({view});render();
  if(view==='minutes'&&openMin){const el=document.querySelector(`#ml details[data-id="${CSS.escape(openMin)}"]`);if(el)el.scrollIntoView({block:'center'});openMin=''}}
 
 // editor
