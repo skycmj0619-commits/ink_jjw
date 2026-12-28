@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>졸준위 부서별 예산</title>
+<meta property="og:title" content="졸준위 부서별 예산">
+<meta property="og:description" content="부서별 예상 비용을 적고, 넣고 빼며 함께 맞추는 페이지">
+<link rel="icon" href="../ink-logo.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#050d24);--ink:light-dark(#0a1330,#e9efff);--mute:light-dark(#56607a,#9aa9d0);--line:light-dark(#dfe5f2,#1c2c55);--em:light-dark(#b4cdf3,#2e4372);--on:light-dark(#1b2c52,#e9efff);--emd:light-dark(#3f63b5,#a9c2f5);--pk:light-dark(#e8effc,#1a2b55);--pkink:light-dark(#2a3f73,#dce8ff);--card:light-dark(#fff,#0b1633);--soft:light-dark(#f2f6ff,#0e1c40);--mg:light-dark(#f2a3a8,#a8545b);--mgink:light-dark(#5a1d22,#fff);--wood:light-dark(#c9a27a,#8a6440)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Pretendard",system-ui,sans-serif;font-synthesis:none;overflow-x:clip}
+h1,h2,h3,h4,h5{font-weight:400;line-height:1.15;margin:0}
+/* 굵기: 제목=굵게, 부제목=중간, 덜 중요한 글=라이트 (Pretendard 800/600/400/300) */
+h1,h2{font-weight:800}
+h3,h4,h5,b,button,dialog label{font-weight:600}
+.note,.who,.here>span,input::placeholder{font-weight:300}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--em);color:var(--on)}
+.logo{display:inline-block;height:1em;aspect-ratio:446/246;background:currentColor;-webkit-mask:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAb4AAAD2CAYAAACp8eJcAAALfklEQVR42u3de6hlZR3H4e/MmBqOeZTExkBJCxQ1AgtLiSQ0LxiWpJKJaZYZpuiEXbSwi2YFKaIolihlBillJaOmRRk2gkyEaWakecFGx2tp6CTq7o9Rcpxxzm2vvdb6recByX86Z7+/877vx7XPnDNJLQcHoHt2MgKacHySkTEAHTNK8lNjoKnoCR/QteiNkiwzCpqKnvABXYveKMkNxkFT0RM+oGvRGyX5tZEwDiesZ3MJH9C16I2S3GQsNBU94QO6Fr1RkuVGQ1PREz6ga9EbJVlhPDQVPeEDuha9UZLbjYimoid8QNeiN0pylzHRVPSED5ikZ2d4L91jVDQVPeEDJuWRWdxLDxgXTUVP+IBJuGeW99LDRkZT0RM+oGm3zeFeetzYaCp6wgc06eY53ktPGR1NRU/4gKYsm8e99Kzx8VpOnGf0hA9owhXzvJeeN0Kaip7wAeN2obuJLkfP5gLG6Wx3E12Pns0FjMtp7ib6ED2bCxiH+f4hO3cTE4uezQXM11HuJppwckMby+YC5uPD7ib6Fj2bC5ir/dxN9DF6NhcwF3u6m+hr9GwuYLZ2czfR5+jZXMBs7Ohuou/Rs7mAmVribqIJSye8sWwuYCYWu5uoEj2bC5jOQncTlaJncwHTcTdRKno2F9DF6LmbRM/mAgYVPXeT6NlcwKCi524SPZsLGFT03E3FnNqhjWVzAV2MnrtJ9GwuYFDRczeJns0FDCp67ibRs7mAQUXP3SR6NhcwqOi5m0TP5gIGFT13k+jZXMCgoudu6qEv9GRj2Vwgeu4mBhU9mwtEz93EoKJnc4HouZsYVPRsLhA9dxODip7NBaLnbmJQ0bO5QPTcTQwqejYXiJ67iQ1a8Ip/3y7J/cXWBNSJnrsJXwhA+Ny3zNZCIwBA+ABA+ABA+ABA+ABA+ABA+ABA+ABA+ABA+ABA+ABA+ABA+AAQPgAQPgAQPgAQPgAQPgAQPgAQPgAQPgAQPgAQPgAQPgAQPgCEDwCEDwCEDwCEDwCEDwCEDwCEDwCEDwCEDwCEDwCEDwCEDwDhAwDhAwDhAwDhAwDhA8B96wsBMGCvMwLhAxA+hA+gqE2NQPio6dIkI/906p/zbUtPfAgfzTgzyTHG0DnbGoHw8X8bFVvPdkke8GVtxfFJTjcGKB2+UYE1HFLpie99Se53tlpxcJKLjAFKh29U5OtwdZXwHZDkd85VK96d5OfGAKXDVyV6C5Ia3+M7LMm1zlQr3pLkFmOAGdlY9NqPXoXwHZ3kJ85TKxYn+YcxQOknvnLR63v4Tk5ymbPUmqeNAEqHr2T0+hy+M5Kc6xw5ECB8zvhsopf088cZzklyijPkQIDwOeOzjV4fw/f9JJ90fhwIED5nfC7R61v4rkxyqLPjQEBPLXLG249en8J3Q5J9nRsHAjzxOePziV5fwrc8yXucGQcChM8Zn2/0+hC+O5Ps7Lw4ECB8zvg4otf18P0zfqu8AwHC54yPMXpdDt9/kmzmnDgQUMimznj70etq+Fy65g+e+JzxRqKXdO83t7h0zR+EzxlvLHpdC59Lt11PGgGUDp/odSx8oteuO5NMGQOUDZ/odSx8oteu6+JHRqBy+J4XvW6FT/TadXGS/Y0ByobvyXT/V6VNNHpth0/02vXlJMcZA5QN332p8S2MBeP+gG2FT/TadXSSbxgDlA3f7Um2F73uhE/02nVA/M310IaNJ/R5bk6yq+h1J3yi1653JLnWGKDsE9+yJHsVmFWj35ecZPhEr11LkvzJGKBs+K5IcmCBOW2W5MUK4RO99g/cSmOAsuG7MMkRBWa0dZJnmv4kkwif6LXvOSOAsuE7O8lnCsxnhySPTeITNR0+0WufrwHUDd9pSb5YYDa7Jrl3Up+syfC5cEUPaC58JyQ5q8Bc9kryl0l+wqbC58IVPWBt4/yTikcluaDATPZPsnzSn7SJ8LlwRQ9Y1yZj+jgfTvKDAvP4UJJftfGJxx0+F67oAes3jrc690vyswKzODLJL9r65OMMnwtX9IDXNt/f3LJnkusLzOHTWfMzh60ZV/hcuKIHNPfEt1uSPxSYweeSfK/tFzGO8LlwRQ9oLnw7JvlzgfV/Nck5XXgh8w2fC1f0gObCtyTJ3QXWfm6Sr3XlxcwnfC5c0QOaC9/i1PhVg5ckWdqlFzSX8G3iwhU9oNHwLUzydIE1X5XkU117UbMN35ZJVtu/rXvYCKB0+F4osN7fJDmsiy9sNuHbLskT9m7rViTZxhigbPgqvJtza5J9uvriZhq+nZLcb9+27uokuxsDlA1fhej9LckeXX6BMwnfu5L81Z5t3XlZ8yt+gJrhqxC9lS89KHXadOF7/0uPrLRraZKTjAHKhq9C9J5O8uY+vNANhe+grPnmJO36aJLvGgP03oLC0UuSN/TlhS7cwGV7jX3aun2S/NgYoKwq0VvQpxe7vvAd67LthF2S3GgMIHqi12z4lmbNT9nTrjcmucMYQPREr9nwnRHfS+qKR40ARE/0mrHRS/97TpJT7MdOeMCBcEEhes54s+G7NMkx9mNnTBkBIHrNWSh6nbO5EQAddUSFRSz0dQRghkr8iX/hA2A2jhY+AIbkMuEDYGhOFj4AhuRc4QNgaL4ufAAMyVeED4ChOU/42vcv+xBgYnr5F2RXC99D9iHARF0ufO160B4EmKgjha9dK+1BgIn7pfC1x1udAJP3QeHzxAcwNL8VPk98AEOyt/C1Y5W9B9Ca24Rv8rzVCdCetwvf5HmrE6Bd9wnfZD1jzwG0anvhA2BonhI+AIZkc+EDYGhGwgcAwgeApz7hAwDhG4gtjADw1Cd8wgeA8AkfgKc+4eu/KSMAEL4hWWwEgKc+4fPEB1DDJsLHq/keH1DZauFD+IChWSJ84/NcgTVMORNAca3/heGVwlfhL6H1xAe82oIkdxRb0y7CV+S/IsZgK2cceFX0kmS3YutqNeSe+DzxAd2O3ssuKLa+9wqfJ76k4395I9Ba9JLkxGJr/L3weeLzxAe8VvRednixtR4kfJ74hA9Eb0OuLLbea4RvflYVWMOUcw+iN41ti637Y8I3dxXe6vQ9PhC9Idx1r/Qj4Zu7B50doHj05vP/6bLjhW9uHnN+gAFEr6KLhA+gvkWiuZbThA+grm2SvDiGj3NLoZmcJXwANe2c5JExfaw9i83m28IHUMteSe4a88f8VqH5fF74AOo4PMnyBj7ul4rN6WLhA6ihyd+6cmChOR0nfABM5zr/kSB8AEMzVWgthwofANP5d7H13CB8AEyn0g+17yt8AMzE6kJrWSF8AEzn9YXWsrvwATATNxZay9+FD4DpfKDQWt4qfADMxOmF1vK48K3rUXscYC3fLLSWrYRvXQ/Z4wDr2LvQWp4XvrWttL8B1nFTobUsGtcH8sQHUNuiQmsZCZ8nPoDpvGgEnvgAhqbSrzKb91OfJz6AYVhlBLXC5wsKsGFv8tRXK3wV3upc7FwCDbvKCLzV2SVTtiPQsMM89dUJ338LrGFLZxKYgJOG/vDmd3V64gOG5fxCa3lB+PrN9/iASXlnobXM+t0y4fPEBwzPHwut5Qnh668tjACYoEo/1L6j8AkfwJDcLXz9NGUEgKe+Odtd+DzxAYz9aanDVgif8AHMxNsKrWU/4euXKSMAWnJZkXVcL3z94je3AG35RKG1fET4PPEBzMTHi6xj2l/ELXzd4Xt8QJt+WGgtxwqf8AHMxA5F1nGJ8PXDZkYAtOzeQms5tXL4VturAGNT5Yfav1M5fCvtUwDW48yq4XvI1xbAU996nO6JD4CZurXIOs6vGL4H7U+AsdujyDo+WzF83uoEaMa5RdZxebXweasToBlLi6zjyGrhW2VvAjTmkCLrWFYpfN7qBGjO1UXWcWCl8HmrE6BZWxdZx81VwvekPQnQqMeKrGOvKuEDoHlVfqj9zv8BvtncIj1Ma20AAAAASUVORK5CYII=) center/contain no-repeat;mask:url(data:image/png;base64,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) center/contain no-repeat}
+.top{display:flex;align-items:center;gap:16px;padding:22px 0 14px}
+.top h1{font-size:clamp(26px,4.5vw,40px)}
+.top .logo{height:clamp(34px,6vw,50px);flex:none}
+.here{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 0 12px;font-size:14px}
+.here .p{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.9);color:#0a1330;padding:4px 10px 4px 4px;border-radius:20px}
+.here .p i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800;font-size:12px}
+.here .p.ed{background:#fff;outline:2px solid #e0848b}
+.here button{min-height:32px;padding:3px 12px;font-size:14px;border-radius:20px;background:#fff;color:#0a1330;border:0}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+main.wrap{padding-top:22px;padding-bottom:60px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.bar h2{font-size:clamp(24px,3vw,32px)}
+button,.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:4px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center}
+button.pri,.btn.pri{background:var(--em);color:var(--on);border-color:transparent}
+button.danger{color:#c0143c}
+button.sm{min-height:36px;padding:5px 10px;font-size:14px}
+button:disabled{opacity:.5;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:5px 12px;font-size:14px;border-radius:20px}
+.chips button[aria-pressed=true]{background:var(--em);color:var(--on);border-color:var(--em)}
+.note{font-size:14px;color:var(--mute);margin:0 0 14px}
+.status{font-size:14px;padding:10px 14px;background:var(--pk);color:var(--pkink);border-radius:4px;margin-bottom:16px}
+.status:empty{display:none}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:10px;background:var(--soft);margin-inline-end:4px}
+.tag.c-전시{background:var(--mg);color:var(--mgink)}.tag.c-킥오프{background:var(--em);color:var(--on)}.tag.c-마감{background:light-dark(#d5dcea,#3a4664);color:var(--ink)}
+.tag.guess{background:var(--pk);color:var(--pkink)}
+.tag.live{background:var(--mg);color:var(--mgink)}
+a{color:var(--emd)}
+.pre{white-space:pre-wrap}
+.who{font-size:13px;color:var(--mute)}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:110px;resize:vertical}
+dialog{border:0;border-radius:6px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog label{display:grid;gap:4px;font-size:14px;font-weight:600}
+dialog label.ck{display:flex;align-items:center;gap:8px}
+dialog label.ck input{width:24px;min-height:24px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:6px}
+.empty{padding:22px;background:var(--soft);border-radius:4px;color:var(--mute)}
+.warn{font-size:14px;background:var(--pk);color:var(--pkink);padding:8px 10px;border-radius:4px}
+.warn:empty{display:none}
+.ro .w{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#gate{position:fixed;inset:0;background:var(--em);display:grid;place-items:center;z-index:50;padding:20px}
+#gate[hidden]{display:none}
+#gf{background:var(--bg);border-radius:8px;padding:28px;display:grid;gap:14px;width:min(380px,100%)}
+#gf label{display:grid;gap:4px;font-weight:600}
+#gf .note{margin:0;color:#c0143c}
+/* budget */
+.bsum{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-bottom:18px;box-shadow:0 6px 12px -8px rgba(0,0,0,.35)}
+.bsum>div{background:var(--pk);color:var(--pkink);padding:10px 14px}
+.bsum>div:first-child{background:var(--em);color:var(--on)}
+.bsum span{display:block;font-size:13px}.bsum b{display:block;font-size:clamp(17px,2.4vw,26px);line-height:1.25;font-variant-numeric:tabular-nums}
+.bsum .over b{color:light-dark(#b3203a,#ff9aa6)}
+.bq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1.2fr) minmax(0,.8fr) auto;gap:10px;align-items:end;background:var(--soft);padding:16px;border-radius:4px;margin-bottom:8px}
+.bq label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.bg{margin-bottom:26px}
+.bgh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.bgh h3{font-size:20px}.bgh b{font-variant-numeric:tabular-nums}
+.bi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.bi .bt{font-size:17px;font-weight:600}
+.bi .bp{text-align:end;font-variant-numeric:tabular-nums}.bi .bp b{font-size:19px;display:block}
+.bi .bp s{font-size:14px;color:var(--mute)}
+.bi .bd{grid-column:1/-1;font-size:15px}
+.bi .ba{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.bi.out .bt,.bi.out .bp b{text-decoration:line-through;color:var(--mute)}
+.bpc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px 18px;margin:6px 0}
+.bpc h5{font-size:13px;color:var(--emd);margin-bottom:2px}
+.bh{background:var(--soft);padding:6px 10px;border-radius:4px;margin:6px 0;font-size:14px}
+@media(max-width:800px){.bsum{grid-template-columns:repeat(2,minmax(0,1fr))}.bsum>div{padding:7px 12px}.bq{grid-template-columns:repeat(2,minmax(0,1fr))}.bq .full{grid-column:1/-1}.bq button{justify-content:center}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><span class="logo" role="img" aria-label="INK졸준위"></span><h1>부서별 예산</h1></div>
+  <div class="here" id="here" aria-live="polite"><span>접속 정보를 불러오는 중…</span></div>
+</div></header>
+<main class="wrap">
+  <div class="status" id="status">불러오는 중…</div>
+  <section id="v"></section>
+</main>
+<div id="gate" hidden><form id="gf"><span class="logo" role="img" aria-label="INK졸준위" style="height:64px;color:#1b2c52"></span>
+<label>입장 비밀번호<input type="password" id="gpw" autocomplete="current-password" required></label>
+<label>내 닉네임<input id="gnick" maxlength="30" required placeholder="예: 전시부 부장"></label>
+<button class="pri" id="gbtn">들어가기</button><p class="note" id="gerr"></p></form></div>
+<dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
+<script src="../config.js"></script>
+<script>window.INK_CONFIG.room='ink-budget-room'; // 접속자 표시를 홈페이지와 따로 쓴다</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="../backend.js"></script>
+<script>
+{
+const STANCES=['꼭 필요','있으면 좋음','빼도 됨'];
+const SINGLE={blimit:'info/budget'}; // 문서가 하나뿐인 항목
+const DEPTS=['기획부','전시부','그래픽부','디자인부','홍보부','편집부','감사부','사무부']; // 부서 목록을 못 읽었을 때만 사용
+const S={depts:[],budget:[],blimit:null,nicks:{}};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const okId=id=>/^[A-Za-z0-9_-]{8,80}$/.test(String(id||''));
+const blob=id=>okId(id)?INK.publicUrl(id):'';
+const safeUrl=u=>/^https:\/\//.test(String(u||''))?String(u):'';
+const COLORS=['#d6127e','#0a7cff','#e8590c','#7048e8','#0b8a5f','#c2255c','#1971c2','#5c940d'];
+const colorOf=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
+const won=n=>n||n===0?Number(n).toLocaleString('ko-KR')+'원':'';
+const deptNames=()=>S.depts.length?S.depts.slice().sort((a,b)=>(a.order??99)-(b.order??99)).map(d=>d.name):DEPTS;
+let db=null,user=null,room=null,assets=null,me=null,ro=false;
+const names={};let peers=[];
+
+const SCH={
+ budget:{label:'예산 항목',f:[['dept','부서','dept',1],['title','항목 (예: 사다리차, 현수막, 출력, 스티커)','btitle',1],['spec','규격·업체·메모','text'],['price','단가 (원). 총액만 알면 총액을 적고 수량은 1','number'],['qty','수량','number'],['unit','단위 (장, 대, 개…)','text'],['quote','업체에서 견적을 받은 금액','check'],['bulkRate','대량 주문 할인율 (%)','number'],['bulkMin','할인이 시작되는 수량 (이 수량 이상이면 할인)','number'],['pros','넣었을 때 장점','textarea'],['cons','넣었을 때 단점','textarea'],['cut','뺐을 때 생기는 일 (절약되는 금액은 자동 계산)','textarea'],['stance','부서 의견','stance'],['opinion','이렇게 넣거나 빼면 좋겠다는 의견','textarea'],['url','견적·상품 링크 (https://)','text'],['att','견적서 첨부','file']]},
+ blimit:{label:'쓸 수 있는 예산',f:[['limit','쓸 수 있는 예산 총액 (원)','number'],['note','메모 (지원금, 회비 등)','textarea']]},
+ nick:{label:'내 닉네임',f:[['nick','닉네임 (모두에게 보입니다)','text',1]]}
+};
+
+function setStatus(t){$('#status').textContent=t||''}
+const nameOf=id=>S.nicks[id]||names[id]||'';
+function who(o){if(!o||!o.updatedBy)return '';const d=o.updatedAt?new Date(o.updatedAt):null;return `<span class="who">${esc(o.createdBy&&o.createdBy!==o.updatedBy?'수정':'작성')} <span data-uid="${esc(o.updatedBy)}">${esc(nameOf(o.updatedBy)||'…')}</span>${d?' · '+(d.getMonth()+1)+'/'+d.getDate()+' '+pad(d.getHours())+':'+pad(d.getMinutes()):''}</span>`}
+async function fillNames(){
+ const els=[...document.querySelectorAll('[data-uid]')];const miss=[...new Set(els.map(e=>e.dataset.uid))].filter(id=>!S.nicks[id]&&!names[id]);
+ if(user&&miss.length){try{const ps=await user.profiles(miss);for(const id of miss)names[id]=(ps&&ps[id]&&ps[id].name)||'이름 없음'}catch(e){for(const id of miss)names[id]='이름 없음'}}
+ document.querySelectorAll('[data-uid]').forEach(e=>e.textContent=nameOf(e.dataset.uid)||'이름 없음');
+}
+const W=(t,attr)=>`<button class="w sm" ${attr}>${t}</button>`;
+const attLink=a=>a&&okId(a.id)?`<a href="${blob(a.id)}" target="_blank" rel="noopener">📎 ${esc(a.name||'첨부 파일')}</a>`:'';
+
+// ---------- 예산 ----------
+let bdept='전체',bgroup='dept',bout='all';
+const bkey=t=>String(t||'').replace(/\s+/g,'').toLowerCase();
+const num=v=>Math.max(0,Number(v)||0);
+// 한 항목의 금액: 할인 전(gross), 할인 후(net), 할인 조건 충족 여부(hit)
+function bcalc(b){
+ const price=num(b.price),qty=b.qty==null?1:num(b.qty),rate=Math.min(100,num(b.bulkRate)),min=num(b.bulkMin);
+ const gross=Math.round(price*qty),hit=rate>0&&qty>=min,net=hit?Math.round(gross*(1-rate/100)):gross;
+ return{price,qty,rate,min,gross,hit,net};
+}
+// 넣기로 한 같은 항목(이름·단위가 같은 것)의 수량을 부서 구분 없이 합친다
+const bsame=b=>S.budget.filter(x=>!x.out&&bkey(x.title)===bkey(b.title)&&bkey(x.unit)===bkey(b.unit));
+function bhint(b){
+ const c=bcalc(b),u=esc(b.unit||'개');if(!c.rate)return '';
+ if(c.hit)return `대량 할인 ${c.rate}% 적용됨: ${won(c.gross-c.net)} 절약`;
+ let t=`${c.min.toLocaleString('ko-KR')}${u}부터 ${c.rate}% 할인 (${(c.min-c.qty).toLocaleString('ko-KR')}${u} 더 필요)`;
+ const same=b.out?[]:bsame(b),sum=same.reduce((a,x)=>a+bcalc(x).qty,0);
+ if(same.length>1&&sum>=c.min)return t+`<br><b>같은 항목을 합쳐 주문하면(모두 ${sum.toLocaleString('ko-KR')}${u}) 할인 가능: 이 항목에서 약 ${won(Math.round(c.gross*c.rate/100))} 절약</b>`;
+ if(c.price){const full=Math.round(c.price*c.min*(1-c.rate/100)),df=full-c.gross;t+=`. 수량을 ${c.min.toLocaleString('ko-KR')}${u}까지 늘리면 총 ${won(full)} (${df>0?'지금보다 '+won(df)+' 추가':df<0?'지금보다 오히려 '+won(-df)+' 저렴':'지금과 같은 금액'})`}
+ return t;
+}
+function bitem(b){
+ const c=bcalc(b),u=safeUrl(b.url);const sec=(t,v)=>v?`<div><h5>${t}</h5><div class="pre">${esc(v)}</div></div>`:'';
+ const miss=[!b.pros&&!b.cons&&'장단점',b.bulkRate==null&&'대량 할인율',!b.stance&&!b.opinion&&'의견'].filter(Boolean);const hint=bhint(b);
+ return `<div class="bi ${b.out?'out':''}"><div><span class="bt">${esc(b.title)}</span> ${bgroup==='title'||!b.dept?`<span class="tag">${esc(b.dept||'부서 없음')}</span>`:''}${b.stance?`<span class="tag ${b.stance==='꼭 필요'?'c-킥오프':b.stance==='빼도 됨'?'c-전시':''}">${esc(b.stance)}</span>`:''}${b.quote?'<span class="tag">견적 받음</span>':'<span class="tag guess">대략</span>'}
+  <div class="who">${b.spec?esc(b.spec)+' · ':''}${b.price==null?'단가 미입력':won(c.price)+' × '+c.qty.toLocaleString('ko-KR')+esc(b.unit||'')}</div></div>
+  <div class="bp"><b>${b.price==null?'금액 미입력':won(c.net)}</b>${c.net<c.gross?`<s>${won(c.gross)}</s>`:''}</div>
+  <div class="bd">${hint?`<div class="bh">${hint}</div>`:''}${b.pros||b.cons||b.cut||b.opinion?`<div class="bpc">${sec('넣으면 좋은 점',b.pros)}${sec('넣으면 아쉬운 점',b.cons)}${sec('빼면',b.cut)}${sec('부서 의견',b.opinion)}</div>`:''}${u?`<a href="${esc(u)}" target="_blank" rel="noopener">링크 열기</a> `:''}${attLink(b.att)}${miss.length?`<div class="who">아직 안 적은 것: ${miss.join(', ')}</div>`:''}</div>
+  <div class="ba">${who(b)}<div><span data-live="budget:${esc(b.id)}"></span>${W(miss.length?'이어서 적기':'수정',`data-edit="budget" data-id="${esc(b.id)}"`)} ${W(b.out?'다시 넣기'+(c.net?` (+${won(c.net)})`:''):'빼기'+(c.net?` (-${won(c.net)})`:''),`data-bout="${esc(b.id)}"`)}</div></div></div>`;
+}
+function rBudget(){
+ const box=$('#v');const depts=deptNames();
+ if(!box.querySelector('#bqf')){
+  box.innerHTML=`<div class="bar"><h2>예산 적기</h2><div><span data-live="blimit:main"></span><button class="w" data-edit="blimit" data-id="main">쓸 수 있는 예산 정하기</button></div></div>
+  <p class="note">정확하지 않아도 괜찮으니 아는 만큼만 적어 주세요. ‘빼기’를 누르면 지워지지 않고 합계에서만 빠지며, 모든 접속자 화면에 함께 반영됩니다.</p>
+  <div class="bsum" id="bsum" aria-live="polite"></div>
+  <form class="bq w" id="bqf"><label>부서<select name="dept" required></select></label><label class="full">항목<input name="title" list="btl" required maxlength="80" placeholder="예: 현수막" autocomplete="off"></label><label>단가 (원)<input name="price" type="number" min="0" step="any" inputmode="numeric" placeholder="총액도 가능"></label><label>수량<input name="qty" type="number" min="0" step="any" inputmode="decimal" value="1"></label><button class="pri">추가</button></form>
+  <datalist id="btl"></datalist><p class="note" id="bqm" role="status">먼저 항목과 금액만 추가하고, 장단점·할인율·의견은 ‘이어서 적기’에서 채우면 됩니다.</p>
+  <div id="bfl" class="chips" style="margin:18px 0"></div><div id="bl"></div>`;
+  box.querySelector('#bqf').addEventListener('submit',addBudget)}
+ const sel=box.querySelector('select[name=dept]');const sig=depts.join('|');
+ if(sel.dataset.sig!==sig){let v=sel.value;if(!v)try{v=localStorage.getItem('ink.bdept')||''}catch(e){}
+  sel.innerHTML='<option value="">선택</option>'+depts.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');sel.value=depts.includes(v)?v:'';sel.dataset.sig=sig}
+ box.querySelector('#btl').innerHTML=btitles();
+ const sumOf=l=>l.reduce((a,b)=>{const c=bcalc(b);a.gross+=c.gross;a.net+=c.net;return a},{gross:0,net:0});
+ const inn=S.budget.filter(b=>!b.out),out=S.budget.filter(b=>b.out),A=sumOf(inn),O=sumOf(out),disc=A.gross-A.net;
+ const lim=S.blimit&&S.blimit.limit!=null?Number(S.blimit.limit):null;const nop=inn.filter(b=>b.price==null).length;
+ box.querySelector('#bsum').innerHTML=`<div><span>전체 합계 · ${inn.length}개${nop?` (금액 미입력 ${nop}개)`:''}</span><b>${won(A.net)}</b></div>
+  <div><span>대량 할인${A.gross?` · 전체의 ${(disc/A.gross*100).toFixed(1)}%`:''}</span><b>${disc?'-':''}${won(disc)}</b></div>
+  <div><span>빼서 절약 · ${out.length}개</span><b>${O.net?'-':''}${won(O.net)}</b></div>
+  <div class="${lim!=null&&lim<A.net?'over':''}"><span>${lim==null?'쓸 수 있는 예산':`예산 ${won(lim)} 중`}</span><b>${lim==null?'미정':lim<A.net?won(A.net-lim)+' 초과':won(lim-A.net)+' 남음'}</b></div>`;
+ const used=[...new Set([...depts,...S.budget.map(b=>b.dept).filter(Boolean)])];if(bdept!=='전체'&&!used.includes(bdept))bdept='전체';
+ const chip=(a,v,on,t)=>`<button data-${a}="${esc(v)}" aria-pressed="${on}">${esc(t)}</button>`;
+ box.querySelector('#bfl').innerHTML=`${chip('bgroup','dept',bgroup==='dept','부서별로 보기')}${chip('bgroup','title',bgroup==='title','같은 항목끼리 보기')}<span style="width:12px"></span>${['전체',...used].map(d=>chip('bdept',d,d===bdept,d)).join('')}<span style="width:12px"></span>${chip('bshow',bout==='out'?'all':'out',bout==='out','뺀 항목만')}`;
+ const list=S.budget.filter(b=>(bdept==='전체'||b.dept===bdept)&&(bout==='all'||b.out)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+ const g=new Map();if(bgroup==='dept')for(const d of used)g.set(d,[]);
+ for(const b of list){const k=bgroup==='dept'?(b.dept||'부서 없음'):bkey(b.title);if(!g.has(k))g.set(k,[]);g.get(k).push(b)}
+ const gs=[...g.entries()].filter(([,l])=>l.length);
+ box.querySelector('#bl').innerHTML=gs.map(([k,l])=>{const x=sumOf(l.filter(b=>!b.out)),o=sumOf(l.filter(b=>b.out));
+  return `<div class="bg"><div class="bgh"><h3>${esc(bgroup==='dept'?k:l[0].title)}</h3><span><b>${won(x.net)}</b> <span class="who">${l.length}개${o.net?` · 뺀 금액 ${won(o.net)}`:''}</span></span></div>${l.map(bitem).join('')}</div>`}).join('')||`<div class="empty">${bout==='out'?'뺀 항목이 없습니다.':'아직 적은 예산이 없습니다. 위에서 부서를 고르고 첫 항목을 추가해 보세요.'}</div>`;
+}
+const btitles=()=>[...new Set(['사다리차','현수막','출력','스티커',...S.budget.map(b=>b.title).filter(Boolean)])].map(t=>`<option value="${esc(t)}">`).join('');
+async function addBudget(ev){
+ ev.preventDefault();const f=ev.target,m=$('#bqm');if(ro)return;if(!db){m.textContent='아직 연결 중입니다. 잠시 뒤 다시 눌러 주세요.';return}
+ const v=k=>f.elements[k].value.trim(),t=Date.now(),btn=f.querySelector('button');if(!v('title')){m.textContent='항목 이름을 적어 주세요.';return}
+ const d={dept:v('dept'),title:v('title'),price:v('price')===''?null:Number(v('price')),qty:v('qty')===''?1:Number(v('qty')),out:false,updatedBy:me||'',updatedAt:t,createdBy:me||'',createdAt:t};
+ btn.disabled=true;
+ try{await db.collection('budget').doc().set(d);try{localStorage.setItem('ink.bdept',d.dept)}catch(e){}
+  f.elements.title.value='';f.elements.price.value='';f.elements.qty.value='1';f.elements.title.focus();m.textContent=`‘${d.title}’을(를) ${d.dept} 예산에 추가했습니다. 아래에서 ‘이어서 적기’로 장단점과 할인율을 채워 주세요.`}
+ catch(e){m.textContent='추가하지 못했습니다. 새로고침한 뒤 다시 시도해 주세요.'}
+ btn.disabled=false;
+}
+async function toggleBudget(id){
+ const b=S.budget.find(x=>x.id===id);if(!b||!db||ro)return;
+ try{await db.collection('budget').doc(id).update({out:!b.out});setStatus('')}catch(e){setStatus('바꾸지 못했습니다. 새로고침한 뒤 다시 시도해 주세요.')}
+}
+
+// presence
+const peerUid=p=>p.by||(p.presence&&typeof p.presence.uid==='string'?p.presence.uid:'');
+const peerName=p=>{const id=peerUid(p);return S.nicks[id]||(p.presence&&typeof p.presence.nick==='string'&&p.presence.nick.slice(0,30))||names[id]||'이름 없음'};
+function doing(p){const pr=p.presence||{};const e=pr.editing;if(e&&typeof e==='object'&&SCH[e.type])return `${SCH[e.type].label} ‘${String(e.label||'').slice(0,30)}’ 수정 중`;return '보는 중'}
+function rHere(){
+ const box=$('#here');
+ const myNick=S.nicks[me];
+ const nickBtn=me&&!ro?`<button data-edit="nick" data-id="me">${myNick?'닉네임 바꾸기':'닉네임 정하기'}</button><button id="out">나가기</button>`:'';
+ if(!room){box.innerHTML=`<span>${myNick?'내 닉네임: <b>'+esc(myNick)+'</b>':'실시간 접속 표시는 공유받은 링크로 로그인해 열면 보입니다.'}</span>${nickBtn}`;return}
+ const seen=new Map();for(const p of peers){if(p.kind!=='viewer')continue;const k=peerUid(p)||p.peer;const o=seen.get(k);if(!o||(p.presence&&p.presence.editing)&&!(o.presence&&o.presence.editing))seen.set(k,p)}
+ const list=[...seen.values()].sort((a,b)=>(b.isMe?1:0)-(a.isMe?1:0));
+ box.innerHTML=`<span>지금 접속 ${list.length}명</span>${list.map(p=>{const n=peerName(p);const ed=p.presence&&p.presence.editing;return `<span class="p ${ed?'ed':''}" title="${esc(doing(p))}"><i style="background:${colorOf(peerUid(p)||p.peer)}">${esc(n.slice(0,1))}</i>${esc(n)}${p.isMe?' (나)':''} · ${esc(doing(p))}${p.guest?' · 외부':''}</span>`}).join('')}${nickBtn}`;
+}
+function marks(){
+ const by={};for(const p of peers){if(p.sameTab||p.kind!=='viewer')continue;const e=p.presence&&p.presence.editing;if(e&&typeof e==='object'){const k=e.type+':'+e.id;(by[k]=by[k]||[]).push(peerName(p))}}
+ document.querySelectorAll('[data-live]').forEach(el=>{const n=by[el.dataset.live];el.innerHTML=n?`<span class="tag live">${esc([...new Set(n)].join(', '))} 수정 중</span>`:''});
+ if(cur){const n=by[cur.type+':'+(cur.id||'')];const w=$('#fwarn');if(w)w.textContent=n&&cur.id?`${[...new Set(n)].join(', ')} 님도 지금 이 항목을 수정하고 있습니다. 나중에 저장한 내용이 남습니다.`:w.dataset.keep||''}
+}
+function setPresence(p){if(!room)return;room.presence(p).catch(()=>{})}
+function render(){rBudget();rHere();document.body.classList.toggle('ro',ro);marks();fillNames()}
+
+// ---------- 편집창 ----------
+let cur=null;
+function getObj(type,id){if(SINGLE[type])return S[type]||{};if(type==='nick')return {nick:S.nicks[me]||''};return id?(S[type].find(x=>x.id===id)||{}):{}}
+function openEd(type,id,preset){
+ if(ro)return;if(!db){setStatus('공유 데이터에 연결된 뒤 수정할 수 있습니다.');return}
+ const sch=SCH[type];const o=id?getObj(type,id):Object.assign({},preset||{});
+ cur={type,id,o,ver:o.updatedAt||0};const depts=deptNames();
+ const fld=([k,l,t,req])=>{const v=o[k]??'';const r=req?' required':'';
+  if(t==='textarea')return `<label>${l}<textarea name="${k}"${r}>${esc(v)}</textarea></label>`;
+  if(t==='check')return `<label class="ck"><input type="checkbox" name="${k}" ${v?'checked':''}>${l}</label>`;
+  if(t==='dept')return `<label>${l}<input name="${k}" list="dl" value="${esc(v)}"${r}></label>`;
+  if(t==='btitle')return `<label>${l}<input name="${k}" list="btd" value="${esc(v)}" maxlength="80"${r}></label><datalist id="btd">${btitles()}</datalist>`;
+  if(t==='stance')return `<label>${l}<select name="${k}"><option value="">아직 모르겠음</option>${STANCES.map(c=>`<option ${c===v?'selected':''}>${c}</option>`).join('')}</select></label>`;
+  if(t==='number')return `<label>${l}<input type="number" step="any" name="${k}" value="${esc(v)}"${r}></label>`;
+  if(t==='file')return assets?`<label>${l}${v&&v.id?`<span class="who">현재: ${esc(v.name||'첨부 파일')}</span>`:''}<input type="file" name="${k}"></label>${v&&v.id?`<label class="ck"><input type="checkbox" name="${k}_rm">첨부 빼기</label>`:''}`:(v&&v.id?`<div class="who">첨부: ${esc(v.name||'첨부 파일')}</div>`:'');
+  return `<label>${l}<input type="${t}" name="${k}" value="${esc(v)}"${r}></label>`};
+ const label=o.title||(type==='blimit'?'예산 총액':'새 항목');
+ $('#frm').innerHTML=`<h3 style="font-size:22px">${esc(sch.label)} ${id?'수정':'추가'}</h3><div class="warn" id="fwarn"></div>${sch.f.map(fld).join('')}
+ <datalist id="dl">${depts.map(d=>`<option value="${esc(d)}">`).join('')}</datalist>
+ <div class="acts"><div>${id&&!SINGLE[type]&&type!=='nick'?'<button type="button" class="danger" id="del">삭제</button>':''}</div><div style="display:flex;gap:8px"><button type="button" id="cancel">취소</button><button class="pri" id="save">저장</button></div></div><div class="note" id="ferr"></div>`;
+ $('#dlg').showModal();
+ if(type!=='nick')setPresence({editing:{type,id:id||'',label:String(label).slice(0,40)}});
+ marks();
+}
+const TXT={csv:'text/csv',md:'text/markdown',markdown:'text/markdown',json:'application/json',txt:'text/plain'};
+function upType(f){const ext=(f.name.split('.').pop()||'').toLowerCase();if(TXT[ext])return TXT[ext];if(ext==='pdf')return 'application/pdf';return f.type||undefined}
+async function upOne(f){const t=upType(f);return assets.upload(f,t?{type:t}:undefined)}
+const upErr=(e,f)=>e&&e.code==='too_large'?`${f.name}: 파일이 너무 큽니다 (최대 50MB). 구글 드라이브 링크로 적어 주세요.`:e&&e.code==='quota_or_state'?'저장 공간이 가득 찼습니다.':`${f.name}: 올리지 못했습니다.`;
+async function save(ev){
+ ev.preventDefault();if(!cur||!db)return;const{type,id,o}=cur;const fm=$('#frm');const fd=new FormData(fm);const d={};
+ for(const[k,,t]of SCH[type].f){
+  if(t==='file')continue;
+  d[k]=t==='check'?fd.has(k):t==='number'?(fd.get(k)===''?null:Number(fd.get(k))):String(fd.get(k)||'').trim()}
+ if(d.url&&!safeUrl(d.url)){$('#ferr').textContent='링크는 https://로 시작해야 합니다.';return}
+ if(type==='budget'&&[d.price,d.qty,d.bulkRate,d.bulkMin].some(n=>n<0)||d.limit<0){$('#ferr').textContent='금액과 수량은 0 이상으로 적어 주세요.';return}
+ if(d.bulkRate>100){$('#ferr').textContent='할인율은 100% 이하로 적어 주세요.';return}
+ $('#save').disabled=true;$('#ferr').textContent='저장 중…';
+ for(const[k,,t]of SCH[type].f){if(t!=='file')continue;const inp=fm.querySelector(`input[name="${k}"]`);const f=inp&&inp.files&&inp.files[0];
+  if(f){try{const r=await upOne(f);d[k]={id:r.id,name:f.name,type:r.contentType,size:r.sizeBytes}}catch(e){$('#save').disabled=false;$('#ferr').textContent=upErr(e,f);return}}
+  else d[k]=fd.has(k+'_rm')?null:(o[k]||null)}
+ try{
+  if(type==='nick'){await db.doc('nicks/'+me).set({nick:d.nick.slice(0,30),updatedAt:Date.now()});setPresence({nick:d.nick.slice(0,30)});$('#dlg').close();return}
+  if(type==='budget')d.out=!!getObj('budget',id).out; // 수정하는 동안 누가 넣고 뺐어도 유지
+  d.updatedBy=me||'';d.updatedAt=Date.now();d.createdBy=o.createdBy||me||'';d.createdAt=o.createdAt||Date.now();
+  const ref=SINGLE[type]?db.doc(SINGLE[type]):id?db.collection(type).doc(id):db.collection(type).doc();
+  await ref.set(d);$('#dlg').close()}
+ catch(e){$('#save').disabled=false;
+  if(e&&e.code==='invalid_argument'){$('#ferr').textContent='입장 시간이 만료되었습니다. 새로고침한 뒤 다시 들어와 주세요.'}
+  else $('#ferr').textContent=e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼습니다. 오래된 항목을 지운 뒤 다시 시도하세요.':'저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'}
+}
+let delArm=false;
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.id==='cancel'){$('#dlg').close();return}
+ if(t.id==='out'){await INK.signOut();try{localStorage.removeItem('ink.nick')}catch(x){}location.reload();return}
+ if(t.id==='del'){if(!delArm){delArm=true;t.textContent='한 번 더 누르면 삭제';return}delArm=false;
+  try{await db.collection(cur.type).doc(cur.id).delete();$('#dlg').close()}catch(x){$('#ferr').textContent='삭제하지 못했습니다.'}return}
+ if(t.dataset.bout){toggleBudget(t.dataset.bout);return}
+ if(t.dataset.bgroup){bgroup=t.dataset.bgroup;render();return}
+ if(t.dataset.bdept){bdept=t.dataset.bdept;render();return}
+ if(t.dataset.bshow){bout=t.dataset.bshow;render();return}
+ if(t.dataset.edit)openEd(t.dataset.edit,t.dataset.id);
+});
+$('#frm').addEventListener('submit',save);
+$('#dlg').addEventListener('close',()=>{cur=null;delArm=false;setPresence({editing:null});render()});
+render();
+
+function changedUnderMe(){
+ if(!cur||!cur.id)return;const o=getObj(cur.type,cur.id);
+ if((o.updatedAt||0)>cur.ver&&o.updatedBy!==me){const w=$('#fwarn');if(w){w.dataset.keep=`${nameOf(o.updatedBy)||'다른 사람'} 님이 방금 이 항목을 저장했습니다. 지금 저장하면 그 내용을 덮어씁니다. 취소 후 다시 열면 최신 내용을 볼 수 있습니다.`;w.textContent=w.dataset.keep}}
+}
+async function boot(){
+ const timer=setTimeout(()=>setStatus('데이터에 아직 연결되지 않았습니다. 인터넷 연결을 확인해 주세요.'),10000);
+ db=INK.db;user=INK.user;me=INK.me;assets=INK.assets;room=INK.room;
+ const first=new Set();
+ const done=k=>{first.add(k);if(first.size>=4){clearTimeout(timer);if(/불러오는|연결되지/.test($('#status').textContent))setStatus('')}};
+ const fail=e=>{clearTimeout(timer);setStatus('데이터를 불러오지 못했습니다. 새로고침해 주세요. ('+(e&&e.message||'')+')')};
+ const upd=()=>{if($('#dlg').open){rHere();changedUnderMe()}else render()};
+ for(const k of ['depts','budget'])db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));done(k);upd()},fail);
+ db.doc('info/budget').onSnapshot(s=>{S.blimit=s.exists?Object.assign({},s.data()):null;done('blimit');upd()},fail);
+ db.collection('nicks').onSnapshot(s=>{const m={};for(const d of s.docs){const v=d.data();if(v&&typeof v.nick==='string'&&v.nick.trim())m[d.id]=v.nick.trim().slice(0,30)}S.nicks=m;done('nicks');
+  if(me&&m[me])setPresence({nick:m[me]});upd()},fail);
+ room.presence({uid:me,nick:S.nicks[me]||'',editing:null});
+ room.onPeers(c=>{peers=c.peers;rHere();marks()});
+ render();
+}
+(async()=>{
+ if(!INK.ready){setStatus('연결 설정(config.js)이 아직 비어 있습니다. 관리자에게 알려 주세요.');ro=true;render();return}
+ const go=async nick=>{$('#gate').hidden=true;await boot();if(nick){await INK.db.doc('nicks/'+INK.me).set({nick:nick.slice(0,30),updatedAt:Date.now()}).catch(()=>{})}};
+ if(await INK.session()){go();return}
+ $('#gate').hidden=false;setStatus('');
+ try{$('#gnick').value=localStorage.getItem('ink.nick')||''}catch(e){}
+ $('#gf').addEventListener('submit',async e=>{e.preventDefault();$('#gbtn').disabled=true;$('#gerr').textContent='확인 중…';
+  try{await INK.signIn($('#gpw').value);const n=$('#gnick').value.trim();try{localStorage.setItem('ink.nick',n)}catch(x){}$('#gerr').textContent='';go(n)}
+  catch(x){$('#gbtn').disabled=false;$('#gerr').textContent='비밀번호가 맞지 않습니다.'}});
+})();
+}
+</script>
+</body>
+</html>
