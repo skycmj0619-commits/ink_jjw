@@ -86,7 +86,7 @@ const room={
   presence(patch){for(const [k,v] of Object.entries(patch||{})){if(v===null)delete myState[k];else myState[k]=v}push();return Promise.resolve()},
   peers:peerList,
   onPeers(cb){peerCbs.add(cb);const go=()=>{const ps=peerList();cb({peers:ps,joined:[],left:[],updated:[]})};
-    if(!pch){pch=sb.channel('ink-room',{config:{presence:{key:tab}}});
+    if(!pch){pch=sb.channel(C.room||'ink-room',{config:{presence:{key:tab}}});
       pch.on('presence',{event:'sync'},()=>peerCbs.forEach(f=>{const ps=peerList();f({peers:ps,joined:[],left:[],updated:[]})}))
         .subscribe(s=>{if(s==='SUBSCRIBED')pch.track({p:myState}).catch(()=>{})})}
     setTimeout(go,0);return()=>peerCbs.delete(cb)},
